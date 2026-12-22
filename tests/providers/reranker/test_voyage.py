@@ -1,6 +1,6 @@
 """Test cases for Voyage reranker provider."""
 
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -205,3 +205,15 @@ class TestVoyageReranker:
         )
         
         assert reranker.get_model_name() == "rerank-2"
+
+    def test_api_error_detail(self):
+        """The message in the API's `detail` field reaches the caller."""
+        reranker = VoyageRerankerModel(api_key="test-key", config={})
+        response = Mock(status_code=401)
+        response.json.return_value = {"detail": "Invalid API key"}
+
+        with patch.object(reranker.client, "post", return_value=response):
+            with pytest.raises(
+                RuntimeError, match="^Voyage API error: Invalid API key$"
+            ):
+                reranker.rerank("query", ["doc1"])

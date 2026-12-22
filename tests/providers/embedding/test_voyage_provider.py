@@ -165,6 +165,17 @@ def test_embed_error_handling(voyage_model):
         voyage_model.embed(["test"])
 
 
+def test_embed_error_detail(voyage_model):
+    """The message in the API's `detail` field reaches the caller."""
+    response = Mock(status_code=401)
+    response.json.return_value = {"detail": "Invalid API key"}
+    voyage_model.client.post.side_effect = None
+    voyage_model.client.post.return_value = response
+
+    with pytest.raises(RuntimeError, match="^Voyage API error: Invalid API key$"):
+        voyage_model.embed(["test"])
+
+
 def test_text_cleaning(voyage_model):
     """Test that newlines in texts are replaced with spaces."""
     texts = ["Hello\nWorld", "Test\nText"]

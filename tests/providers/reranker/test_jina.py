@@ -1,6 +1,6 @@
 """Test cases for Jina reranker provider."""
 
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -235,3 +235,15 @@ class TestJinaReranker:
         )
         
         assert reranker.get_model_name() == "jina-reranker-v2-base-multilingual"
+
+    def test_api_error_detail(self):
+        """The message in the API's `detail` field reaches the caller."""
+        reranker = JinaRerankerModel(api_key="test-key", config={})
+        response = Mock(status_code=401)
+        response.json.return_value = {"detail": "Invalid API key"}
+
+        with patch.object(reranker.client, "post", return_value=response):
+            with pytest.raises(
+                RuntimeError, match="^Jina API error: Invalid API key$"
+            ):
+                reranker.rerank("query", ["doc1"])

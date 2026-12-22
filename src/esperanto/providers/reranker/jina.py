@@ -84,8 +84,6 @@ class JinaRerankerModel(RerankerModel):
 
         try:
             error_data = response.json()
-            if error_data.get("detail"):
-                raise RuntimeError(f"Jina API error: {error_data['detail']}")
             error_message = error_data.get("error", {}).get("message", "Unknown error")
             error_type = error_data.get("error", {}).get("type", "Unknown")
             raise RuntimeError(f"Jina API error ({error_type}): {error_message}")

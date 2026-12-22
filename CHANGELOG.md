@@ -105,6 +105,10 @@ after a minor release with migration guidance.
 
 ### Fixed
 
+- Jina and Voyage: embedding and reranker errors now show the message the API
+  sends in `detail`, such as an invalid key or a rate limit, instead of
+  "Unknown error" or only the HTTP status. Errors in the `error.message` form
+  are read as before.
 - Google and Vertex AI: thought summaries (parts marked `"thought": true`) no
   longer leak into `Message.content`. `content` and `cleaned_content` now hold
   only the answer, schema-mode structured output parses it, and a streamed

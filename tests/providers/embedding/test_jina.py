@@ -155,6 +155,21 @@ class TestJinaEmbeddingModel:
             with pytest.raises(RuntimeError, match="Jina API error \\(invalid_request\\): Invalid input"):
                 model.embed(["test"])
 
+    def test_embed_error_detail(self):
+        """The message in the API's `detail` field reaches the caller."""
+        model = JinaEmbeddingModel(api_key="test-key")
+        mock_response = MagicMock(status_code=401)
+        mock_response.json.return_value = {
+            "detail": "Invalid API key",
+            "code": "AUTH_INVALID_API_KEY",
+        }
+
+        with patch.object(model.client, "post", return_value=mock_response):
+            with pytest.raises(
+                RuntimeError, match="^Jina API error: Invalid API key$"
+            ):
+                model.embed(["test"])
+
     def test_embed_timeout(self):
         """Test timeout handling."""
         model = JinaEmbeddingModel(api_key="test-key")
